@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Redundancy Detection System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f5fa;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #183153;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #183153;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .statistics {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            flex: 1;
+            min-width: 200px;
+            background: #e8f1ff;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-box h3 {
+            color: #183153;
+            margin-bottom: 10px;
+        }
+
+        .stat-box p {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+            color: #28558b;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #183153;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #28558b;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #e8f1ff;
+            color: #183153;
+            border-radius: 5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #183153;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f5fa;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 20px;
+            color: gray;
+        }
+
+        footer {
+            text-align: center;
+            color: gray;
+            margin-top: 30px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Cloud-Based Intelligent Data Redundancy Detection System</h1>
+
+
+    <!-- Dashboard Statistics -->
+    <div class="card">
+
+        <h2>Dashboard Statistics</h2>
+
+        <div class="statistics">
+
+            <div class="stat-box">
+                <h3>Total Customers</h3>
+                <p>{{ statistics.total_customers }}</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>Unique Emails</h3>
+                <p>{{ statistics.unique_emails }}</p>
+            </div>
+
+            <div class="stat-box">
+                <h3>Possible Duplicate Pairs</h3>
+                <p>{{ statistics.duplicate_pairs }}</p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Customer Registration -->
+    <div class="card">
+
+        <h2>Customer Registration</h2>
+
+        <form action="/add_customer" method="POST">
+
+            <label>Customer Name</label>
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Enter customer name"
+                required
+            >
+
+            <label>Email Address</label>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter email address"
+                required
+            >
+
+            <label>Phone Number</label>
+
+            <input
+                type="text"
+                name="phone"
+                placeholder="Enter 10-digit phone number"
+                maxlength="10"
+                required
+            >
+
+            <button type="submit">Add Customer</button>
+
+        </form>
+
+        {% if message %}
+
+            <div class="message">
+                {{ message }}
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Customer Records -->
+    <div class="card">
+
+        <h2>Customer Records Dashboard</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Created At</th>
+                </tr>
+
+                {% for customer in customers %}
+
+                <tr>
+                    <td>{{ customer[0] }}</td>
+                    <td>{{ customer[1] }}</td>
+                    <td>{{ customer[2] }}</td>
+                    <td>{{ customer[3] }}</td>
+                    <td>{{ customer[4] }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="empty">
+                        No customer records available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <footer>
+        Cloud-Based Intelligent Data Redundancy Detection and Prevention System
+    </footer>
+
+</div>
+
+</body>
+</html>
