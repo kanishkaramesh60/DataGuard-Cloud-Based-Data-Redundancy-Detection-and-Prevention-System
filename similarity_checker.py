@@ -1,36 +1,48 @@
-import sqlite3
-from difflib import SequenceMatcher
+"""CLI utility to check name similarity and phone conflicts against stored records."""
 
-def calculate_similarity(value1, value2):
-    return SequenceMatcher(None, value1.lower(), value2.lower()).ratio()
+from redundancy_engine import (
+    NAME_SIMILARITY_THRESHOLD,
+    calculate_similarity,
+    get_db_connection,
+    init_db,
+    normalize_phone,
+)
 
 
 def check_similar_customer(name, phone):
+    """Check for phone conflicts and high name similarity without false positives."""
+    init_db()
+    clean_phone = normalize_phone(phone)
 
-    connection = sqlite3.connect("redundancy.db")
-    cursor = connection.cursor()
+    conn = get_db_connection()
+    try:
+        records = conn.execute(
+            "SELECT id, name, email, phone FROM customers ORDER BY id ASC"
+        ).fetchall()
+    finally:
+        conn.close()
 
-    cursor.execute("SELECT name, phone FROM customers")
-    records = cursor.fetchall()
-
+    found_any = False
     for record in records:
+        name_score = calculate_similarity(name, record["name"])
+        if clean_phone and clean_phone == normalize_phone(record["phone"]):
+            print(
+                f"Duplicate phone detected! Matches #{record['id']} {record['name']} ({record['phone']})."
+            )
+            found_any = True
+        elif name_score >= NAME_SIMILARITY_THRESHOLD:
+            pct = int(round(name_score * 100))
+            print(
+                f"Similar name ({pct}%) found: #{record['id']} {record['name']} "
+                f"— verify email/phone are distinct to avoid a false positive."
+            )
+            found_any = True
 
-        existing_name = record[0]
-        existing_phone = record[1]
-
-        name_score = calculate_similarity(name, existing_name)
-
-        if name_score >= 0.85 or phone == existing_phone:
-            print("Possible duplicate detected!")
-            print("Existing customer:", existing_name)
-            connection.close()
-            return
-
-    print("No similar customer found.")
-    connection.close()
+    if not found_any:
+        print("No similar customer or phone conflict found.")
 
 
-name = input("Enter customer name: ")
-phone = input("Enter customer phone: ")
-
-check_similar_customer(name, phone)
+if __name__ == "__main__":
+    name = input("Enter customer name: ")
+    phone = input("Enter customer phone: ")
+    check_similar_customer(name, phone)

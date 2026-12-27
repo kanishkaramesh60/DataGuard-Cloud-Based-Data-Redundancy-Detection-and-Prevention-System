@@ -1,21 +1,8 @@
-import sqlite3
+"""Initialize or migrate the SQLite database schema for the project."""
 
-connection=sqlite3.connect("redundancy.db")
+from redundancy_engine import DB_PATH, init_db
 
-cursor=connection.cursor()
 
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS CUSTOMERS(
-    ID INTEGER PRIMARY KEY AUTOINCREMENT,
-    NAME TEXT NOT NULL,
-    EMAIL TEXT NOT NULL UNIQUE,
-    PHONE TEXT NOT NULL,
-    CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-)
-""")
-
-connection.commit()
-
-connection.close()
-
-print("Database and Customer Table created Successfully")
+if __name__ == "__main__":
+    init_db()
+    print(f"Database initialized and migrated successfully: {DB_PATH}")

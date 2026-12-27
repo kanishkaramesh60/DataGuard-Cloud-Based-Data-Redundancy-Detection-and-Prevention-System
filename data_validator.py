@@ -1,24 +1,20 @@
-import re
+"""CLI utility to validate customer input fields."""
 
-def validate_customer(name,email,phone):
-	
-	if not name.strip():
-		return False,"Name cannot be empty"
+from redundancy_engine import validate_customer_input
 
-	email_pattern=r'^[a-z]+@[a-z]+\.[a-z]+$'
 
-	if not re.match(email_pattern,email):
-		return False,"Invalid email address"
+def validate_customer(name, email, phone):
+    """Validate name, email, and phone using the shared validation engine."""
+    is_valid, _errors, _cleaned, message = validate_customer_input(
+        name, email, phone
+    )
+    return is_valid, message
 
-	if not phone.isdigit() or len(phone)!=10:
-		return False,"Phone number must contain exactly 10 digits"
 
-	return True, "Customer data is valid"
+if __name__ == "__main__":
+    name = input("Enter name: ")
+    email = input("Enter email: ")
+    phone = input("Enter phone: ")
 
-name = input("Enter name: ")
-email = input("Enter email: ")
-phone = input("Enter phone: ")
-
-valid, message = validate_customer(name, email, phone)
-
-print(message)
+    valid, message = validate_customer(name, email, phone)
+    print(message)

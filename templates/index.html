@@ -1,286 +1,570 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Data Redundancy Detection System</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f2f5fa;
-            margin: 0;
-            padding: 30px;
-            color: #333;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: auto;
-        }
-
-        h1 {
-            text-align: center;
-            color: #183153;
-            margin-bottom: 30px;
-        }
-
-        h2 {
-            color: #183153;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            margin-bottom: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .statistics {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .stat-box {
-            flex: 1;
-            min-width: 200px;
-            background: #e8f1ff;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .stat-box h3 {
-            color: #183153;
-            margin-bottom: 10px;
-        }
-
-        .stat-box p {
-            font-size: 28px;
-            font-weight: bold;
-            margin: 0;
-            color: #28558b;
-        }
-
-        label {
-            display: block;
-            margin-top: 15px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 11px;
-            margin-top: 6px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        button {
-            margin-top: 20px;
-            padding: 12px 25px;
-            background-color: #183153;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #28558b;
-        }
-
-        .message {
-            margin-top: 15px;
-            padding: 12px;
-            background-color: #e8f1ff;
-            color: #183153;
-            border-radius: 5px;
-        }
-
-        .table-container {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            background: white;
-        }
-
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background-color: #183153;
-            color: white;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f2f5fa;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 20px;
-            color: gray;
-        }
-
-        footer {
-            text-align: center;
-            color: gray;
-            margin-top: 30px;
-        }
-    </style>
-
+    <title>Cloud-Based Data Redundancy Removal System | CodeAlpha Task 1</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
 
-<div class="container">
-
-    <h1>Cloud-Based Intelligent Data Redundancy Detection System</h1>
-
-
-    <!-- Dashboard Statistics -->
-    <div class="card">
-
-        <h2>Dashboard Statistics</h2>
-
-        <div class="statistics">
-
-            <div class="stat-box">
-                <h3>Total Customers</h3>
-                <p>{{ statistics.total_customers }}</p>
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-eyebrow">CodeAlpha Cloud Computing &bull; Task 1</div>
+                    <h1>Data Redundancy Removal System</h1>
+                </div>
             </div>
 
-            <div class="stat-box">
-                <h3>Unique Emails</h3>
-                <p>{{ statistics.unique_emails }}</p>
+            <div class="topbar-actions">
+                <span class="status-pill" id="dbStatusPill" title="SQLite database connection active">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>SQLite Connected</span>
+                </span>
+                <a href="{{ url_for('export_csv') }}" class="btn btn-light btn-sm">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export CSV
+                </a>
             </div>
-
-            <div class="stat-box">
-                <h3>Possible Duplicate Pairs</h3>
-                <p>{{ statistics.duplicate_pairs }}</p>
-            </div>
-
         </div>
+    </header>
 
-    </div>
+    <!-- Toast Notification Area -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+    <main class="container">
 
-    <!-- Customer Registration -->
-    <div class="card">
-
-        <h2>Customer Registration</h2>
-
-        <form action="/add_customer" method="POST">
-
-            <label>Customer Name</label>
-
-            <input
-                type="text"
-                name="name"
-                placeholder="Enter customer name"
-                required
-            >
-
-            <label>Email Address</label>
-
-            <input
-                type="email"
-                name="email"
-                placeholder="Enter email address"
-                required
-            >
-
-            <label>Phone Number</label>
-
-            <input
-                type="text"
-                name="phone"
-                placeholder="Enter 10-digit phone number"
-                maxlength="10"
-                required
-            >
-
-            <button type="submit">Add Customer</button>
-
-        </form>
-
-        {% if message %}
-
-            <div class="message">
-                {{ message }}
+        <!-- Server-Side Flash Messages (for non-JS / redirect flows) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-stack" id="flashStack">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" role="alert">
+                <span>{{ message }}</span>
+                <button type="button" class="alert-close js-dismiss-alert" aria-label="Dismiss notification">&times;</button>
             </div>
-
+            {% endfor %}
+        </div>
         {% endif %}
+        {% endwith %}
 
-    </div>
+        <!-- Dashboard KPI Cards -->
+        <section aria-label="Dashboard statistics">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span>Total Submitted</span>
+                    </div>
+                    <div class="kpi-value" id="statSubmitted">{{ statistics.total_submitted }}</div>
+                    <div class="kpi-sub">Logged submission attempts</div>
+                </div>
 
+                <div class="kpi-card kpi-unique">
+                    <div class="kpi-header">
+                        <span>Unique Stored</span>
+                    </div>
+                    <div class="kpi-value" id="statUniqueStored">{{ statistics.total_unique_stored }}</div>
+                    <div class="kpi-sub">Live records in database</div>
+                </div>
 
-    <!-- Customer Records -->
-    <div class="card">
+                <div class="kpi-card kpi-duplicate">
+                    <div class="kpi-header">
+                        <span>Duplicates Detected</span>
+                    </div>
+                    <div class="kpi-value" id="statDuplicates">{{ statistics.total_duplicates }}</div>
+                    <div class="kpi-sub">Blocked before insertion</div>
+                </div>
 
-        <h2>Customer Records Dashboard</h2>
+                <div class="kpi-card kpi-rejected">
+                    <div class="kpi-header">
+                        <span>Rejected (Invalid)</span>
+                    </div>
+                    <div class="kpi-value" id="statRejected">{{ statistics.total_rejected }}</div>
+                    <div class="kpi-sub">Empty or malformed inputs</div>
+                </div>
 
-        <div class="table-container">
+                <div class="kpi-card kpi-fp">
+                    <div class="kpi-header">
+                        <span>False Positives Avoided</span>
+                    </div>
+                    <div class="kpi-value" id="statFpAvoided">{{ statistics.false_positives_avoided }}</div>
+                    <div class="kpi-sub">Similar names, distinct contacts</div>
+                </div>
+            </div>
 
-            <table>
+            <!-- Database Statistics & Submission Breakdown Bar -->
+            <div class="db-strip">
+                <div class="db-metrics">
+                    <div class="db-metric">
+                        <span class="db-metric-label">Unique Emails:</span>
+                        <span class="db-metric-val" id="statUniqueEmails">{{ statistics.unique_emails }}</span>
+                    </div>
+                    <div class="db-metric">
+                        <span class="db-metric-label">Unique Phones:</span>
+                        <span class="db-metric-val" id="statUniquePhones">{{ statistics.unique_phones }}</span>
+                    </div>
+                    <div class="db-metric">
+                        <span class="db-metric-label">Duplicate Block Rate:</span>
+                        <span class="db-metric-val" id="statDupRate">{{ statistics.duplicate_rate }}%</span>
+                    </div>
+                    <div class="db-metric">
+                        <span class="db-metric-label">Existing DB Conflicts:</span>
+                        <span class="db-metric-val {% if statistics.legacy_exact_conflicts > 0 %}conflict{% endif %}"
+                            id="statLegacyConflicts">{{ statistics.legacy_exact_conflicts }}</span>
+                    </div>
+                    <div class="db-metric">
+                        <span class="db-metric-label">Database Size:</span>
+                        <span class="db-metric-val" id="statDbSize">{{ statistics.db_size_kb }} KB</span>
+                    </div>
+                </div>
 
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Created At</th>
-                </tr>
+                <div class="ratio-bar-wrap">
+                    <div class="ratio-bar" aria-label="Submission classification breakdown">
+                        <div class="ratio-seg ratio-unique" id="barUnique" style="width: {{ statistics.unique_rate }}%;"></div>
+                        <div class="ratio-seg ratio-duplicate" id="barDuplicate" style="width: {{ statistics.duplicate_rate }}%;"></div>
+                        <div class="ratio-seg ratio-rejected" id="barRejected" style="width: {{ statistics.rejection_rate }}%;"></div>
+                    </div>
+                    <div class="ratio-legend">
+                        <span class="legend-item">
+                            <span class="dot dot-unique"></span>
+                            Unique (<span id="legendUniqueRate">{{ statistics.unique_rate }}%</span>)
+                        </span>
+                        <span class="legend-item">
+                            <span class="dot dot-duplicate"></span>
+                            Duplicate (<span id="legendDupRate">{{ statistics.duplicate_rate }}%</span>)
+                        </span>
+                        <span class="legend-item">
+                            <span class="dot dot-rejected"></span>
+                            Rejected (<span id="legendRejRate">{{ statistics.rejection_rate }}%</span>)
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                {% for customer in customers %}
+        <!-- Data Submission + Detection Logic Guide -->
+        <section class="workspace-grid">
 
-                <tr>
-                    <td>{{ customer[0] }}</td>
-                    <td>{{ customer[1] }}</td>
-                    <td>{{ customer[2] }}</td>
-                    <td>{{ customer[3] }}</td>
-                    <td>{{ customer[4] }}</td>
-                </tr>
+            <!-- Record Submission Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Submit New Record</h2>
+                        <p class="card-subtitle">
+                            Records are validated, SHA-256 fingerprinted, and screened for duplicates before storage.
+                        </p>
+                    </div>
+                </div>
 
-                {% else %}
+                <form id="customerForm" action="{{ url_for('add_customer') }}" method="POST" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <div class="label-row">
+                                <label for="nameInput">Customer Name <span class="required">*</span></label>
+                                <span class="char-counter" id="nameHint">2–100 letters</span>
+                            </div>
+                            <input type="text" id="nameInput" name="name" placeholder="e.g. Ananya Sharma"
+                                maxlength="100" autocomplete="name" required>
+                            <div class="field-error" id="nameError" role="alert"></div>
+                        </div>
 
-                <tr>
-                    <td colspan="5" class="empty">
-                        No customer records available.
-                    </td>
-                </tr>
+                        <div class="form-group">
+                            <div class="label-row">
+                                <label for="emailInput">Email Address <span class="required">*</span></label>
+                                <span class="char-counter">Case-insensitive</span>
+                            </div>
+                            <input type="email" id="emailInput" name="email" placeholder="e.g. ananya.s@gmail.com"
+                                maxlength="254" autocomplete="email" required>
+                            <div class="field-error" id="emailError" role="alert"></div>
+                        </div>
 
-                {% endfor %}
+                        <div class="form-group">
+                            <div class="label-row">
+                                <label for="phoneInput">Phone Number <span class="required">*</span></label>
+                                <span class="char-counter" id="phoneCounter">0/10 digits</span>
+                            </div>
+                            <input type="text" id="phoneInput" name="phone" inputmode="numeric"
+                                placeholder="10-digit number" maxlength="10" autocomplete="tel" required>
+                            <div class="field-error" id="phoneError" role="alert"></div>
+                        </div>
+                    </div>
 
-            </table>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                <polyline points="7 3 7 8 15 8"></polyline>
+                            </svg>
+                            Validate &amp; Store Record
+                        </button>
 
+                        <button type="button" class="btn btn-secondary" id="checkBtn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            Check Redundancy Only
+                        </button>
+
+                        <button type="button" class="btn btn-secondary" id="clearBtn">Clear</button>
+                    </div>
+                </form>
+
+                <!-- Live Diagnostic Result Box -->
+                <div id="diagnosticBox" class="diagnostic-box" hidden aria-live="polite"></div>
+            </div>
+
+            <!-- Detection & False-Positive Rules Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Redundancy Engine Rules</h2>
+                        <p class="card-subtitle">How duplicates are caught without blocking valid unique entries.</p>
+                    </div>
+                </div>
+
+                <ul class="rules-list">
+                    <li class="rule-item">
+                        <span class="rule-badge rb-blue" aria-hidden="true">1</span>
+                        <div>
+                            <strong>Strict Input Normalization &amp; Validation</strong>
+                            <p>Trims extra spaces, lowercases emails, enforces RFC-style email format, valid names, and exact 10-digit phone numbers.</p>
+                        </div>
+                    </li>
+                    <li class="rule-item">
+                        <span class="rule-badge rb-red" aria-hidden="true">2</span>
+                        <div>
+                            <strong>Exact Duplicate Blocking</strong>
+                            <p>Computes a SHA-256 record fingerprint and checks normalized email (DB unique index) and exact phone inside an atomic transaction.</p>
+                        </div>
+                    </li>
+                    <li class="rule-item">
+                        <span class="rule-badge rb-amber" aria-hidden="true">3</span>
+                        <div>
+                            <strong>False-Positive Prevention</strong>
+                            <p>Names with &ge;{{ statistics.similarity_threshold_pct }}% similarity (e.g. <em>Arun</em> vs <em>Aruna</em>) are <strong>not</strong> rejected when both email and phone are distinct — they are stored and flagged transparently.</p>
+                        </div>
+                    </li>
+                    <li class="rule-item">
+                        <span class="rule-badge rb-green" aria-hidden="true">4</span>
+                        <div>
+                            <strong>Persistent Audit Logging</strong>
+                            <p>Every submission attempt (Unique, Duplicate, Rejected) is logged to SQLite so dashboard metrics remain accurate after restarts.</p>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="sample-hint">
+                    <strong>Tip:</strong> Use <em>Check Redundancy Only</em> to dry-run any record without adding it to the database or submission log.
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Tabbed Database Management Panel -->
+        <section class="card">
+            <div class="tabs-nav" role="tablist" aria-label="Database management views">
+                <button type="button" class="tab-btn active" role="tab" aria-selected="true"
+                    data-tab="recordsTab" id="tabBtnRecords">
+                    Stored Records
+                    <span class="tab-count" id="tabCountRecords">{{ customers|length }}</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false"
+                    data-tab="logsTab" id="tabBtnLogs">
+                    Submission Audit Log
+                    <span class="tab-count" id="tabCountLogs">{{ statistics.total_submitted }}</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false"
+                    data-tab="auditTab" id="tabBtnAudit">
+                    Database Audit Report
+                    <span class="tab-count {% if audit.exact_conflicts|length > 0 %}count-danger{% endif %}"
+                        id="tabCountAudit">{{ audit.exact_conflicts|length }}</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: Stored Unique Records -->
+            <div class="tab-panel active" id="recordsTab" role="tabpanel" aria-labelledby="tabBtnRecords">
+                <div class="table-toolbar">
+                    <form class="search-box" id="searchForm" action="{{ url_for('home') }}" method="GET">
+                        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <label for="searchInput" class="sr-only">Search stored records</label>
+                        <input type="search" id="searchInput" name="search" value="{{ search }}"
+                            placeholder="Search by ID, name, email, or phone...">
+                    </form>
+
+                    <div class="filter-pills">
+                        <span class="char-counter" id="recordsSummary">
+                            Showing {{ customers|length }} record{{ '' if customers|length == 1 else 's' }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Fingerprint (SHA-256)</th>
+                                <th>Created At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody">
+                            {% for customer in customers %}
+                            <tr data-record-id="{{ customer.id }}">
+                                <td><span class="id-chip">#{{ customer.id }}</span></td>
+                                <td><strong>{{ customer.name }}</strong></td>
+                                <td>{{ customer.email }}</td>
+                                <td>{{ customer.phone }}</td>
+                                <td><span class="hash-code" title="{{ customer.record_hash }}">{{ customer.record_hash[:12] }}...</span></td>
+                                <td>{{ customer.created_at }}</td>
+                                <td>
+                                    <div class="cell-actions">
+                                        <button type="button" class="btn btn-sm btn-icon-info js-view-record"
+                                            data-id="{{ customer.id }}">View</button>
+                                        <form action="{{ url_for('delete_customer_route', customer_id=customer.id) }}"
+                                            method="POST" class="js-delete-form" data-id="{{ customer.id }}"
+                                            data-name="{{ customer.name }}">
+                                            <button type="submit" class="btn btn-sm btn-icon-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="empty-cell">No customer records found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 2: Persistent Submission Audit Log -->
+            <div class="tab-panel" id="logsTab" role="tabpanel" aria-labelledby="tabBtnLogs">
+                <div class="table-toolbar">
+                    <div class="filter-pills" role="group" aria-label="Filter submission logs by status">
+                        <button type="button" class="pill {% if not log_status %}active{% endif %} js-log-filter"
+                            data-status="">All</button>
+                        <button type="button" class="pill {% if log_status == 'UNIQUE' %}active{% endif %} js-log-filter"
+                            data-status="UNIQUE">Unique</button>
+                        <button type="button" class="pill {% if log_status == 'DUPLICATE' %}active{% endif %} js-log-filter"
+                            data-status="DUPLICATE">Duplicate</button>
+                        <button type="button" class="pill {% if log_status == 'REJECTED' %}active{% endif %} js-log-filter"
+                            data-status="REJECTED">Rejected</button>
+                    </div>
+                    <span class="char-counter" id="logsSummary">Latest 50 real submission attempts</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Classification</th>
+                                <th>Submitted Record</th>
+                                <th>Similarity</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.created_at }}</td>
+                                <td>
+                                    {% if log.status == 'UNIQUE' and log.false_positive_avoided %}
+                                    <span class="badge badge-warning">UNIQUE (FP Avoided)</span>
+                                    {% elif log.status == 'UNIQUE' %}
+                                    <span class="badge badge-unique">UNIQUE</span>
+                                    {% elif log.status == 'DUPLICATE' %}
+                                    <span class="badge badge-duplicate">DUPLICATE</span>
+                                    {% else %}
+                                    <span class="badge badge-rejected">REJECTED</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="hash-code">{{ log.classification }}</span></td>
+                                <td>
+                                    <strong>{{ log.submitted_name }}</strong><br>
+                                    <span class="char-counter">{{ log.submitted_email }} &bull; {{ log.submitted_phone }}</span>
+                                </td>
+                                <td>{{ (log.similarity_score * 100)|round(0)|int }}%</td>
+                                <td>{{ log.message }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="empty-cell">
+                                    No submission attempts logged yet. Submit a record above to start real-time tracking.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 3: Database Redundancy Audit Report -->
+            <div class="tab-panel" id="auditTab" role="tabpanel" aria-labelledby="tabBtnAudit">
+                <div class="audit-section">
+                    <div class="audit-heading">
+                        <h3>Exact Conflicts in Stored Data</h3>
+                        <span class="badge {% if audit.exact_conflicts|length > 0 %}badge-duplicate{% else %}badge-unique{% endif %}"
+                            id="auditConflictBadge">
+                            {{ audit.exact_conflicts|length }} conflict pair{{ '' if audit.exact_conflicts|length == 1 else 's' }}
+                        </span>
+                    </div>
+                    <p class="card-subtitle" style="margin-bottom: 12px;">
+                        Flags any pre-existing records in SQLite that share an email or phone number (for example, legacy rows inserted before strict validation was enabled).
+                    </p>
+                    <div id="auditConflictsContainer">
+                        {% if audit.exact_conflicts %}
+                        <div class="audit-cards">
+                            {% for pair in audit.exact_conflicts %}
+                            <div class="conflict-card">
+                                <div class="diagnostic-head">
+                                    <strong>{{ pair.reasons|join(', ') }}</strong>
+                                    <span class="badge badge-duplicate">Exact Conflict</span>
+                                </div>
+                                <div class="conflict-pair">
+                                    <div class="conflict-record">
+                                        <strong>#{{ pair.record_1.id }} {{ pair.record_1.name }}</strong>
+                                        <span>{{ pair.record_1.email }}</span>
+                                        <span>{{ pair.record_1.phone }}</span>
+                                        <button type="button" class="btn btn-sm btn-icon-danger js-audit-delete"
+                                            data-id="{{ pair.record_1.id }}" data-name="{{ pair.record_1.name }}">
+                                            Delete #{{ pair.record_1.id }}
+                                        </button>
+                                    </div>
+                                    <div class="conflict-record">
+                                        <strong>#{{ pair.record_2.id }} {{ pair.record_2.name }}</strong>
+                                        <span>{{ pair.record_2.email }}</span>
+                                        <span>{{ pair.record_2.phone }}</span>
+                                        <button type="button" class="btn btn-sm btn-icon-danger js-audit-delete"
+                                            data-id="{{ pair.record_2.id }}" data-name="{{ pair.record_2.name }}">
+                                            Delete #{{ pair.record_2.id }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="muted-note">No exact email or phone conflicts found across all stored records. Database is clean.</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="audit-section">
+                    <div class="audit-heading">
+                        <h3>Similar Names with Distinct Contacts (No False Positive)</h3>
+                        <span class="badge badge-warning" id="auditSimilarBadge">
+                            {{ audit.similar_distinct_pairs|length }} pair{{ '' if audit.similar_distinct_pairs|length == 1 else 's' }}
+                        </span>
+                    </div>
+                    <p class="card-subtitle" style="margin-bottom: 12px;">
+                        These record pairs have high name similarity (&ge;{{ statistics.similarity_threshold_pct }}%) but unique email and phone values, so they are kept safely as separate individuals.
+                    </p>
+                    <div id="auditSimilarContainer">
+                        {% if audit.similar_distinct_pairs %}
+                        <div class="audit-cards">
+                            {% for pair in audit.similar_distinct_pairs %}
+                            <div class="conflict-card similar-card">
+                                <div class="diagnostic-head">
+                                    <strong>{{ (pair.similarity_score * 100)|round(0)|int }}% Name Similarity</strong>
+                                    <span class="badge badge-warning">Distinct Contact</span>
+                                </div>
+                                <div class="conflict-pair">
+                                    <div class="conflict-record">
+                                        <strong>#{{ pair.record_1.id }} {{ pair.record_1.name }}</strong>
+                                        <span>{{ pair.record_1.email }}</span>
+                                        <span>{{ pair.record_1.phone }}</span>
+                                    </div>
+                                    <div class="conflict-record">
+                                        <strong>#{{ pair.record_2.id }} {{ pair.record_2.name }}</strong>
+                                        <span>{{ pair.record_2.email }}</span>
+                                        <span>{{ pair.record_2.phone }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="muted-note">No look-alike name pairs detected among distinct records.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Record Details Modal -->
+    <div class="modal-backdrop" id="viewModal" hidden role="dialog" aria-modal="true" aria-labelledby="viewModalTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="viewModalTitle">Record Details</h3>
+                <button type="button" class="alert-close" data-close-modal="viewModal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body" id="viewModalBody">
+                Loading...
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="viewModal">Close</button>
+            </div>
         </div>
-
     </div>
 
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-backdrop" id="deleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="deleteModalTitle">Confirm Deletion</h3>
+                <button type="button" class="alert-close" data-close-modal="deleteModal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteModalText" style="margin: 0;">Are you sure you want to delete this record?</p>
+                <p class="card-subtitle" style="margin-top: 8px;">This action permanently removes the record from SQLite.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="deleteModal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Record</button>
+            </div>
+        </div>
+    </div>
 
-    <footer>
-        Cloud-Based Intelligent Data Redundancy Detection and Prevention System
+    <footer class="footer">
+        Cloud-Based Data Redundancy Removal System &bull; Built with Python, Flask, SQLite &amp; Vanilla JS &bull; CodeAlpha Internship Task 1
     </footer>
 
-</div>
-
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </body>
+
 </html>
